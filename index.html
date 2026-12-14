@@ -66,8 +66,13 @@ function addCar(){const n=$("#cvn").value.trim(),mo=+$("#cvmo").value,dy=+$("#cv
  const d=yr+"-"+String(mo+1).padStart(2,"0")+"-"+String(dy).padStart(2,"0");
  caravans.push({id:Date.now()+Math.floor(Math.random()*1e6),n,d,reg:r});persist();toast="\u2713 Caravan added successfully.";dash()}
 function delCar(id){ask("Delete this caravan?",()=>{caravans=caravans.filter(c=>c.id!==id);persist();toast="\u2713 Caravan deleted successfully.";dash()})}
-function chkExp(){try{const ss=JSON.parse(localStorage.getItem("yk_session")||"null");if(me&&ss&&Date.now()-(ss.t||0)>=14400000&&!$(".ld")){loginMsg="Your session expired after 4 hours. Please log in again.";doLogout()}}catch(e){}}
-setInterval(chkExp,30000);document.addEventListener("visibilitychange",chkExp);
+var lastAct=Date.now();
+["mousemove","mousedown","keydown","touchstart","scroll","click"].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true}));
+function chkExp(){try{if(me&&!$(".ld")){
+ const ss=JSON.parse(localStorage.getItem("yk_session")||"null");
+ if(Date.now()-lastAct>=60000){loginMsg="You were logged out after 1 minute of no activity. Please log in again.";doLogout();return}
+ if(ss)localStorage.setItem("yk_session",JSON.stringify({u:ss.u,t:lastAct}))}}catch(e){}}
+setInterval(chkExp,5000);document.addEventListener("visibilitychange",chkExp);
 function doLogout(){loading("Logging out...",()=>{me=null;page="dash";try{localStorage.removeItem("yk_session")}catch(e){}render()})}
 function render(){if(!me)page="dash";document.body.classList.toggle("lg",!me);document.body.classList.toggle("db",!!me);me?dash():login()}
 var acctMsg="",showReg=false,showFg=false,showAdm=false,showAR=false,page="dash",loginMsg="";
@@ -283,9 +288,9 @@ function dash(){
  <div class="k" style="cursor:pointer" onclick="openDet('ed')"><small>Total error/denied claims</small><b>${num(EN)}</b><small style="color:var(--pr)">Click to see inside ›</small></div>
  <div class="k" style="cursor:pointer;display:flex;align-items:center" onclick="page='car';dash()"><b style="font-size:clamp(26px,3.2vw,34px);margin:0">Caravan</b></div></div>
  <div class="card pg-d"><h2>Figures</h2><div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:8px">
- <div class="k" style="cursor:pointer" onclick="openFig('1')"><small>1st tranche (per member) — ${peso(680)}</small><b>40%</b><small>Validated FPE (40%)</small><br><small style="color:var(--pr)">Click to see inside ›</small></div>
- <div class="k" style="cursor:pointer" onclick="openFig('2')"><small>2nd tranche (per member) — ${peso(1020)}</small><b>60%</b><small>Consultation, Laboratory, Medicines (60%)</small><br><small style="color:var(--pr)">Click to see inside ›</small></div>
- <div class="k" style="cursor:pointer" onclick="openFig('3')"><small>Total Annual Capitation Rate per Member</small><b>${peso(1700)}</b><small>1st + 2nd tranche (100%)</small><br><small style="color:var(--pr)">Click to see inside ›</small></div></div></div>
+ <div class="k" style="cursor:pointer" onclick="openFig('1')"><small>1st tranche (per member) — ${peso(680)}</small><b>40%</b><small>Validated FPE (40%)</small></div>
+ <div class="k" style="cursor:pointer" onclick="openFig('2')"><small>2nd tranche (per member) — ${peso(1020)}</small><b>60%</b><small>Consultation, Laboratory, Medicines (60%)</small></div>
+ <div class="k" style="cursor:pointer" onclick="openFig('3')"><small>Total Annual Capitation Rate per Member</small><b>${peso(1700)}</b><small>1st + 2nd tranche (100%)</small></div></div></div>
  <div class="card pg-d"><h2>Monthly net amount — ${year}</h2><div class="chart" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr))">${sg.map(g=>`<div class="col" style="grid-column:${g.s+1}/${g.e+2}" title="${g.l}: ${peso(g.v)}"><i style="height:${g.v/mx*100}%"></i></div>`).join("")}</div><div class="lb" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr))">${sg.map(g=>`<span style="grid-column:${g.s+1}/${g.e+2}">${g.l}</span>`).join("")}</div></div>
  ${adm?`<div class="card pg-d"><h2>Add entry</h2><div class="row">
  <div><label>Calendar year</label><input id="ey" type="number" value="${year}"></div>
@@ -372,7 +377,7 @@ function viewOnly(){me={u:"viewer",name:"Viewer",role:"viewer"};render()}
  },()=>{});
  if(me)dash();else if(!showReg&&!showFg&&!showAdm&&!showAR&&(!$("#lu")||!$("#lu").value))login();
 }catch(e){}})();
-try{const ss=JSON.parse(localStorage.getItem("yk_session")||"null");if(ss&&!location.hash.startsWith("#acct=")){if(Date.now()-(ss.t||0)<14400000){const a=users.find(x=>x.u===ss.u);if(a)me=a}else{localStorage.removeItem("yk_session");loginMsg="Your session expired after 4 hours. Please log in again."}}}catch(e){}
+try{const ss=JSON.parse(localStorage.getItem("yk_session")||"null");if(ss&&!location.hash.startsWith("#acct=")){if(Date.now()-(ss.t||0)<60000){const a=users.find(x=>x.u===ss.u);if(a)me=a}else{localStorage.removeItem("yk_session");loginMsg="You were logged out after 1 minute of no activity. Please log in again."}}}catch(e){}
 (function(){try{const h=location.hash;if(h.startsWith("#acct=")){const d=unb64(h.slice(6)),a=d.a;
  const i=users.findIndex(x=>x.u.toLowerCase()===a.u.toLowerCase());
  if(!(i>=0&&users[i].role=="admin")){if(i>=0)users[i]=a;else users.push(a);save("yk_users",users)}
