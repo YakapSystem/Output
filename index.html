@@ -83,7 +83,7 @@ const num=n=>Number(n||0).toLocaleString("en-PH");
 let mem={};
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return mem[k]??d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}}
-let users=load("yk_users",[{u:"admin",p:"admin123",name:"Administrator",role:"admin"}]);
+let users=load("yk_users",[{u:"boholrichmond250@gmail.com",p:"RichmondB17",name:"Administrator",role:"admin"}]);
 const SEED_RECS=[{"id": 1700000000000, "y": 2026, "m": 0, "to": 2, "reg": 531, "tx": 359, "net": 244120, "ret": 0, "den": 0, "ers": 0}, {"id": 1700000000001, "y": 2026, "m": 3, "to": 4, "reg": 153, "tx": 57, "net": 38760, "ret": 0, "den": 0, "ers": 0}, {"id": 1700000000002, "y": 2026, "m": 5, "to": 5, "reg": 72, "tx": 21, "net": 14280, "ret": 0, "den": 0, "ers": 0}, {"id": 1700000000003, "y": 2026, "m": 6, "to": 6, "reg": 145, "tx": 56, "net": 38080, "ret": 0, "den": 0, "ers": 0}, {"id": 1700000000004, "y": 2026, "m": 7, "to": 7, "reg": 219, "tx": 167, "net": 113560, "ret": 0, "den": 0, "ers": 0}, {"id": 1700000000005, "y": 2026, "m": 8, "to": 8, "reg": 379, "tx": 85, "net": 57800, "ret": 0, "den": 0, "ers": 0}, {"id": 1700000000006, "y": 2026, "m": 9, "to": 9, "reg": 120, "tx": 81, "net": 55080, "ret": 0, "den": 0, "ers": 0}],SEED_EDS=[{"id": 1700000001000, "y": 2026, "m": 0, "to": 8, "t": "e", "n": 60}];
 let recs=mergeDup(load("yk_recs",SEED_RECS)),eds=load("yk_eds",SEED_EDS);migrate(recs,eds);
 let caravans=load("yk_car",[]);
