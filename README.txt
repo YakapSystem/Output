@@ -65,3 +65,17 @@ C. FIRST OPEN
    3. Log in > Profile > "Share links". Copy the "Personnel sign-up link" and
       send it to personnel. It already contains the settings, so they only
       create an account and log in.
+
+==================================================================
+ONE-TIME PIN (OTP) BY EMAIL - Forgot password (online version)
+==================================================================
+Supabase > Authentication > Email Templates > "Reset Password".
+Replace the message body with:
+
+  <h2>YAKAP System one-time PIN</h2>
+  <p>Your 6-digit one-time PIN is: <b>{{ .Token }}</b></p>
+  <p>It expires soon. If you did not ask for it, ignore this email.</p>
+
+Save. Now "Forgot password?" emails the PIN to the user's Gmail. The user
+types the PIN and a new password, and sees "Password reset successfully".
+(Free Supabase email has a low hourly limit; check Spam.)
